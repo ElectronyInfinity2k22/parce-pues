@@ -152,20 +152,24 @@ def hacer_historia(tipo, hist, titulo=None):
             "origen": "banco"}
 
 
-def hacer_clima(config, hist):
+def hacer_clima(config, hist, plantilla_fija=None):
     import clima
     import ia
     c = config["ciudad"]
     datos = clima.obtener(c["lat"], c["lon"], config["zona_horaria"])
     sub = f"{c['nombre']} · mín {datos['min']}° · máx {datos['max']}° · lluvia {datos['prob']}%"
+    if plantilla_fija:
+        return {"tipo": "clima", "texto": plantilla_fija.format(**datos), "subtitulo": sub, "datos": datos,
+                "plantilla": plantilla_fija, "origen": "programada"}
     if ia.disponible(config):
         texto = ia.clima(config, datos, c["nombre"])
         if texto and not H.ya_usada(texto, hist):
             return {"tipo": "clima", "texto": texto, "subtitulo": sub, "datos": datos, "origen": "ia"}
     plantillas = leer_json("contenido/clima.json").get(datos["categoria"], [])
     usadas = H.usadas(hist)
+    reservadas = {v.get("plantilla") for v in config.get("programadas", {}).values()}
     libres = [p for p in plantillas if H.normalizar(p.format(**datos)) not in usadas
-              and not any(h.get("plantilla") == p for h in hist)]
+              and not any(h.get("plantilla") == p for h in hist) and p not in reservadas]
     if not libres:
         return None
     p = random.choice(libres)
@@ -346,8 +350,16 @@ def main():
 
     programada = config.get("programadas", {}).get(f"{momento:%Y-%m-%d} {turno}")
     pub = None
-    if programada:  # historia o curiosidad escogida para un día y hora exactos
-        pub = hacer_historia(programada["tipo"], hist, programada.get("titulo"))
+    if programada:  # contenido escogido para un día y hora exactos
+        try:
+            if programada["tipo"] == "clima":
+                pub = hacer_clima(config, hist, programada.get("plantilla"))
+            elif programada["tipo"] == "frase":
+                opciones = ["frase"]
+            else:
+                pub = hacer_historia(programada["tipo"], hist, programada.get("titulo"))
+        except Exception as e:
+            print(f"[aviso] no se pudo hacer la programada: {e}")
     pub = pub or elegir_contenido(opciones, config, hist, momento)
     if not pub:
         raise SystemExit("Se acabó el contenido sin repetir. Agregue frases o active la IA.")
