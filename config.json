@@ -55,40 +55,77 @@
   "usar_ia": true,
   "modelo_ia": "claude-opus-5-5",
   "probabilidad_frase_ia": 0.5,
-  "hashtags_base": [
-    "#ParcePues",
-    "#Medellín",
-    "#Paisa",
-    "#Antioquia",
-    "#HumorPaisa"
-  ],
   "hashtags_tipo": {
     "frase": [
       "#FrasesPaisas",
-      "#Parcero"
+      "#FrasesBacanas",
+      "#ParcheDeBarrio",
+      "#ElParche",
+      "#AsíSomos"
     ],
     "clima": [
       "#ClimaMedellín",
-      "#EternaPrimavera"
+      "#EternaPrimavera",
+      "#AguaceroPaisa",
+      "#CalorPaisa"
     ],
     "noticia": [
-      "#NoticiasMedellín"
+      "#NoticiasMedellín",
+      "#PasóEnMedellín",
+      "#ÚltimaHora"
     ],
     "curiosidad": [
       "#SabíasQue",
-      "#CuriosidadesPaisas"
+      "#DatoCurioso",
+      "#CuriosidadesPaisas",
+      "#CulturaPaisa"
     ],
     "leyenda": [
       "#LeyendasDeAntioquia",
-      "#MitosYLeyendas"
+      "#MitosYLeyendas",
+      "#CuentosDeLaAbuela",
+      "#Miedo"
     ],
     "barrio": [
       "#BarriosDeMedellín",
-      "#HistoriaPaisa"
+      "#HistoriaPaisa",
+      "#MiBarrio",
+      "#MedellínDeAntes"
     ],
     "pueblo": [
       "#PueblosDeAntioquia",
-      "#Turismo"
+      "#PueblosMágicos",
+      "#TurismoAntioquia",
+      "#ViajaPorColombia"
     ]
-  }
+  },
+  "_hashtags_ayuda": "Cada publicacion lleva los 'hashtags_fijos', mas unos al azar de 'hashtags_variados' y del tipo. Asi no se ven siempre iguales.",
+  "hashtags_fijos": [
+    "#ParcePues",
+    "#Medellín",
+    "#Paisas"
+  ],
+  "hashtags_variados": [
+    "#HumorPaisa",
+    "#Antioquia",
+    "#Colombia",
+    "#MemesColombianos",
+    "#Parceros",
+    "#HumorColombiano",
+    "#ElPaisa",
+    "#Paisa",
+    "#MedellínColombia",
+    "#Risas",
+    "#Humor",
+    "#Memes",
+    "#ColombiaEsPasión",
+    "#FrasesChistosas",
+    "#VidaPaisa",
+    "#Ome",
+    "#TieneQueVer",
+    "#ParaReír",
+    "#Reels",
+    "#ViralColombia"
+  ],
+  "cantidad_hashtags_variados": 5
 }

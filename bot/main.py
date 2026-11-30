@@ -53,7 +53,7 @@ def turno_pendiente(config, hist, momento):
 # ---------------------------------------------------------------- contenido
 
 def temas_de_temporada(momento):
-    temas = ["general", "general", "familia", "amor", "trabajo", "ciudad"]
+    temas = ["general", "general", "actitud", "actitud", "familia", "amor", "trabajo", "ciudad"]
     m, d = momento.month, momento.day
     if m == 12 or (m == 1 and d <= 6):
         temas += ["diciembre"] * 5
@@ -183,7 +183,10 @@ def elegir_contenido(opciones, config, hist, momento):
 
 def texto_publicacion(pub, config):
     tipo = pub["tipo"]
-    tags = config["hashtags_base"] + config["hashtags_tipo"].get(tipo, [])
+    del_tipo = config["hashtags_tipo"].get(tipo, [])
+    tags = (config.get("hashtags_fijos", []) + random.sample(del_tipo, min(3, len(del_tipo)))
+            + random.sample(config.get("hashtags_variados", []),
+                            min(config.get("cantidad_hashtags_variados", 5), len(config.get("hashtags_variados", [])))))
     if tipo == "frase":
         cuerpo = f"{pub['texto']}\n\n{random.choice(LLAMADOS)}"
     elif tipo == "clima":
