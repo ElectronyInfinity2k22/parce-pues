@@ -2,7 +2,7 @@ name: Publicar en Parce Pues
 
 on:
   schedule:
-    - cron: "7 * * * *"   # revisa cada hora; los horarios reales están en config.json
+    - cron: "17 * * * *"   # revisa cada hora; los horarios reales están en config.json
   workflow_dispatch:
     inputs:
       tipo:
