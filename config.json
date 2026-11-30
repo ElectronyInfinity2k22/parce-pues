@@ -128,5 +128,12 @@
   ],
   "cantidad_hashtags_variados": 5,
   "_historias_ayuda": "true = cada publicacion tambien sale como historia en Instagram y Facebook. false = solo publicaciones normales.",
-  "publicar_historias": true
+  "publicar_historias": true,
+  "_programadas_ayuda": "Historias o curiosidades para un dia y hora exactos: 'AAAA-MM-DD HORA': {tipo, titulo} (titulo igual al de contenido/historias.json).",
+  "programadas": {
+    "2026-11-30 13": {
+      "tipo": "curiosidad",
+      "titulo": "Alumbrados de tradición"
+    }
+  }
 }

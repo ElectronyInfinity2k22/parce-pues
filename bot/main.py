@@ -141,10 +141,10 @@ def hacer_frase(config, hist, momento):
     return None
 
 
-def hacer_historia(tipo, hist):
+def hacer_historia(tipo, hist, titulo=None):
     usadas = H.usadas(hist)
     libres = [x for x in leer_json("contenido/historias.json").get(tipo, [])
-              if H.normalizar(x["texto"]) not in usadas]
+              if H.normalizar(x["texto"]) not in usadas and (titulo is None or x["titulo"] == titulo)]
     if not libres:
         return None
     x = random.choice(libres)
@@ -344,7 +344,11 @@ def main():
         os.environ["PARCE_PRUEBA"] = "1"
     os.environ["PARCE_TURNO"] = str(turno)
 
-    pub = elegir_contenido(opciones, config, hist, momento)
+    programada = config.get("programadas", {}).get(f"{momento:%Y-%m-%d} {turno}")
+    pub = None
+    if programada:  # historia o curiosidad escogida para un día y hora exactos
+        pub = hacer_historia(programada["tipo"], hist, programada.get("titulo"))
+    pub = pub or elegir_contenido(opciones, config, hist, momento)
     if not pub:
         raise SystemExit("Se acabó el contenido sin repetir. Agregue frases o active la IA.")
     caption = texto_publicacion(pub, config)
