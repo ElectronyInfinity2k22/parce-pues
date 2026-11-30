@@ -1,0 +1,315 @@
+"""Parce Pues: crea y publica una publicación cuando toca según config.json.
+
+Uso:
+  python bot/main.py                 -> publica si a esta hora toca (lo que corre GitHub cada hora)
+  python bot/main.py --revisar       -> solo dice si toca publicar ahora (si/no)
+  python bot/main.py --tipo leyenda  -> publica ya mismo una publicación de ese tipo
+  python bot/main.py --prueba        -> crea la imagen en vista_previa/ sin publicar ni registrar
+"""
+import argparse
+import json
+import os
+import random
+import subprocess
+import sys
+import time
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import historial as H  # noqa: E402
+
+RAIZ = H.RAIZ
+TIPOS = ["frase", "clima", "noticia", "curiosidad", "leyenda", "barrio", "pueblo"]
+LLAMADOS = [
+    "¿A quién le pasa? Etiquételo 👇",
+    "Comente si le ha pasado 😅",
+    "Mándeselo al parcero que es así 👇",
+    "¿Cierto o no, pues? 👀",
+    "Compártalo con la familia 😂",
+    "Etiquete al que necesita leer esto 👇",
+]
+
+
+def leer_json(nombre):
+    return json.loads((RAIZ / nombre).read_text(encoding="utf-8"))
+
+
+def ahora(config):
+    return datetime.now(ZoneInfo(config["zona_horaria"]))
+
+
+def turno_pendiente(config, hist, momento):
+    """Devuelve la hora del turno que toca (o None). Acepta hasta 1 hora de retraso de GitHub."""
+    fecha = momento.strftime("%Y-%m-%d")
+    for hora in sorted(config["horarios"], key=int, reverse=True):
+        h = int(hora)
+        if h <= momento.hour <= h + 1 and not H.turno_publicado(hist, fecha, hora):
+            return hora
+    return None
+
+
+# ---------------------------------------------------------------- contenido
+
+def temas_de_temporada(momento):
+    temas = ["general", "general", "familia", "amor", "trabajo", "ciudad"]
+    m, d = momento.month, momento.day
+    if m == 12 or (m == 1 and d <= 6):
+        temas += ["diciembre"] * 5
+    if m == 1:
+        temas += ["enero"] * 3
+    return temas
+
+
+def tomar_idea(config, hist):
+    archivo = RAIZ / "ideas.txt"
+    if os.environ.get("PARCE_PRUEBA") or not archivo.exists():  # en prueba no se gastan las ideas
+        return None
+    lineas = archivo.read_text(encoding="utf-8").splitlines()
+    for i, linea in enumerate(lineas):
+        idea = linea.strip()
+        if not idea or idea.startswith("#"):
+            continue
+        texto = idea
+        import ia
+        if ia.disponible(config):
+            texto = ia.desde_idea(config, idea) or ""
+        del lineas[i]
+        archivo.write_text("\n".join(lineas) + "\n", encoding="utf-8")
+        if texto and not H.ya_usada(texto, hist):
+            return {"tipo": "frase", "texto": texto, "origen": "idea de Mateo"}
+        return None
+    return None
+
+
+def hacer_frase(config, hist, momento):
+    idea = tomar_idea(config, hist)
+    if idea:
+        return idea
+    banco = leer_json("contenido/frases.json")
+    temas = temas_de_temporada(momento)
+    import ia
+    if ia.disponible(config) and random.random() < config.get("probabilidad_frase_ia", 0.5):
+        tema = random.choice(temas)
+        recientes = [h["texto"] for h in hist if h["tipo"] == "frase"] + banco.get(tema, [])[:10]
+        for _ in range(3):
+            texto = ia.frase(config, tema, recientes)
+            if texto and not H.ya_usada(texto, hist):
+                return {"tipo": "frase", "texto": texto, "origen": "ia"}
+    usadas = H.usadas(hist)
+    random.shuffle(temas)
+    for tema in temas + list(banco):
+        if tema in ("diciembre", "enero") and tema not in temas:
+            continue
+        libres = [f for f in banco.get(tema, []) if H.normalizar(f) not in usadas]
+        if libres:
+            return {"tipo": "frase", "texto": random.choice(libres), "origen": "banco"}
+    return None
+
+
+def hacer_historia(tipo, hist):
+    usadas = H.usadas(hist)
+    libres = [x for x in leer_json("contenido/historias.json").get(tipo, [])
+              if H.normalizar(x["texto"]) not in usadas]
+    if not libres:
+        return None
+    x = random.choice(libres)
+    return {"tipo": tipo, "titulo": x["titulo"], "texto": x["texto"], "detalle": x.get("detalle", ""),
+            "origen": "banco"}
+
+
+def hacer_clima(config, hist):
+    import clima
+    import ia
+    c = config["ciudad"]
+    datos = clima.obtener(c["lat"], c["lon"], config["zona_horaria"])
+    sub = f"{c['nombre']} · mín {datos['min']}° · máx {datos['max']}° · lluvia {datos['prob']}%"
+    if ia.disponible(config):
+        texto = ia.clima(config, datos, c["nombre"])
+        if texto and not H.ya_usada(texto, hist):
+            return {"tipo": "clima", "texto": texto, "subtitulo": sub, "datos": datos, "origen": "ia"}
+    plantillas = leer_json("contenido/clima.json").get(datos["categoria"], [])
+    usadas = H.usadas(hist)
+    libres = [p for p in plantillas if H.normalizar(p.format(**datos)) not in usadas
+              and not any(h.get("plantilla") == p for h in hist)]
+    if not libres:
+        return None
+    p = random.choice(libres)
+    return {"tipo": "clima", "texto": p.format(**datos), "subtitulo": sub, "datos": datos,
+            "plantilla": p, "origen": "banco"}
+
+
+def hacer_noticia(config, hist):
+    import ia
+    import noticias
+    if not ia.disponible(config):
+        return None  # sin IA no hay comentario gracioso seguro: se publica otra cosa
+    titulares_usados = {h.get("titular") for h in hist}
+    for n in noticias.buscar():
+        if n["titulo"] in titulares_usados:
+            continue
+        texto = ia.noticia(config, n["titulo"])
+        if texto and not H.ya_usada(texto, hist):
+            return {"tipo": "noticia", "texto": texto, "subtitulo": n["titulo"], "titular": n["titulo"],
+                    "fuente": n["fuente"], "origen": "ia"}
+    return None
+
+
+def crear_contenido(tipo, config, hist, momento):
+    try:
+        if tipo == "frase":
+            return hacer_frase(config, hist, momento)
+        if tipo == "clima":
+            return hacer_clima(config, hist)
+        if tipo == "noticia":
+            return hacer_noticia(config, hist)
+        return hacer_historia(tipo, hist)
+    except Exception as e:  # si falla el clima o las noticias, se publica otra cosa
+        print(f"[aviso] no se pudo crear '{tipo}': {e}")
+        return None
+
+
+def elegir_contenido(opciones, config, hist, momento):
+    opciones = list(opciones)
+    random.shuffle(opciones)
+    respaldo = ["frase", "curiosidad", "leyenda", "barrio", "pueblo"]
+    for tipo in opciones + [t for t in respaldo if t not in opciones]:
+        pub = crear_contenido(tipo, config, hist, momento)
+        if pub:
+            return pub
+    return None
+
+
+def texto_publicacion(pub, config):
+    tipo = pub["tipo"]
+    tags = config["hashtags_base"] + config["hashtags_tipo"].get(tipo, [])
+    if tipo == "frase":
+        cuerpo = f"{pub['texto']}\n\n{random.choice(LLAMADOS)}"
+    elif tipo == "clima":
+        d = pub["datos"]
+        cuerpo = (f"{pub['texto']}\n\n🌡️ Hoy en {config['ciudad']['nombre']}: mínima {d['min']}°, "
+                  f"máxima {d['max']}°, probabilidad de lluvia {d['prob']}%.\n\n¿Cómo está el clima por su barrio? 👇")
+    elif tipo == "noticia":
+        cuerpo = f"{pub['texto']}\n\n📰 {pub['titular']}" + (f" (Fuente: {pub['fuente']})" if pub.get("fuente") else "")
+    else:
+        emoji = {"curiosidad": "🤓", "leyenda": "👻", "barrio": "🏘️", "pueblo": "⛰️"}.get(tipo, "")
+        cuerpo = f"{emoji} {pub['titulo']}\n\n{pub['texto']} {pub.get('detalle', '')}".strip()
+        if tipo == "leyenda":
+            cuerpo += "\n\nLeyenda de la tradición oral antioqueña: cada abuelo la cuenta a su manera. ¿Cómo se la contaron a usted? 👇"
+        else:
+            cuerpo += "\n\n¿Lo sabía? Cuéntenos en los comentarios 👇"
+    return f"{cuerpo}\n\n{' '.join(tags)}"
+
+
+# ---------------------------------------------------------------- publicar
+
+def git(*args):
+    subprocess.run(["git", *args], cwd=RAIZ, check=True)
+
+
+def subir_a_github(rutas, mensaje):
+    git("add", *[str(r) for r in rutas])
+    git("commit", "-m", mensaje)
+    for intento in range(4):
+        try:
+            git("pull", "--rebase", "--quiet")
+            git("push", "--quiet")
+            return
+        except subprocess.CalledProcessError:
+            time.sleep(5 * (intento + 1))
+    raise RuntimeError("No se pudo subir la imagen a GitHub")
+
+
+def url_publica(ruta):
+    import requests
+    repo = os.environ["GITHUB_REPOSITORY"]
+    rama = os.environ.get("GITHUB_REF_NAME", "main")
+    url = f"https://raw.githubusercontent.com/{repo}/{rama}/{ruta.relative_to(RAIZ).as_posix()}"
+    for _ in range(12):
+        if requests.head(url, timeout=20).status_code == 200:
+            return url
+        time.sleep(5)
+    raise RuntimeError(f"La imagen no quedó pública: {url}")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--revisar", action="store_true")
+    ap.add_argument("--tipo", choices=TIPOS)
+    ap.add_argument("--prueba", action="store_true")
+    args = ap.parse_args()
+
+    config = leer_json("config.json")
+    hist = H.cargar()
+    momento = ahora(config)
+    turno = turno_pendiente(config, hist, momento)
+
+    if args.revisar:
+        toca = "si" if (turno or args.tipo) else "no"
+        print(toca)
+        if os.environ.get("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+                f.write(f"toca={toca}\n")
+        return
+
+    if args.tipo:
+        opciones, turno = [args.tipo], turno or f"manual-{momento:%H%M}"
+    elif turno:
+        opciones = config["horarios"][turno]
+    elif args.prueba:
+        opciones, turno = TIPOS, "prueba"
+    else:
+        print(f"{momento:%Y-%m-%d %H:%M}: no toca publicar ahora.")
+        return
+
+    import meta
+    if args.prueba or not meta.configurado():
+        os.environ["PARCE_PRUEBA"] = "1"
+
+    pub = elegir_contenido(opciones, config, hist, momento)
+    if not pub:
+        raise SystemExit("Se acabó el contenido sin repetir. Agregue frases o active la IA.")
+    caption = texto_publicacion(pub, config)
+    print(f"--- {pub['tipo']} ({pub['origen']}) ---\n{caption}\n")
+
+    from imagen import crear_imagen
+
+    if args.prueba or not meta.configurado():
+        ruta = RAIZ / "vista_previa" / f"{momento:%Y%m%d_%H%M%S}_{pub['tipo']}.jpg"
+        crear_imagen(pub, config, ruta)
+        print(f"Vista previa (no se publicó): {ruta}")
+        return
+
+    ruta = RAIZ / "publicadas" / f"{momento:%Y-%m}" / f"{momento:%Y%m%d_%H%M%S}_{pub['tipo']}.jpg"
+    crear_imagen(pub, config, ruta)
+    subir_a_github([ruta], f"Imagen {pub['tipo']} {momento:%Y-%m-%d %H:%M}")
+    url = url_publica(ruta)
+
+    ids, errores = {}, []
+    if config["publicar_en"].get("instagram") and meta.credenciales()["instagram"]:
+        try:
+            ids["instagram"] = meta.instagram(config, url, caption)
+        except Exception as e:
+            errores.append(f"Instagram: {e}")
+    if config["publicar_en"].get("facebook") and meta.credenciales()["pagina"]:
+        try:
+            ids["facebook"] = meta.facebook(config, url, caption)
+        except Exception as e:
+            errores.append(f"Facebook: {e}")
+
+    if ids:
+        registro = {k: v for k, v in pub.items() if k not in ("detalle",)}
+        registro.update(clave=H.normalizar(pub["texto"]), fecha=momento.strftime("%Y-%m-%d"),
+                        hora=momento.strftime("%H:%M"), turno=turno, imagen=str(ruta.relative_to(RAIZ)), ids=ids)
+        hist.append(registro)
+        H.guardar(hist)
+        print("Publicado:", ids)
+    for e in errores:
+        print("[error]", e)
+    if errores and not ids:
+        raise SystemExit("No se pudo publicar en ninguna red.")
+
+
+if __name__ == "__main__":
+    main()

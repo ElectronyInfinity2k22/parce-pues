@@ -1,0 +1,55 @@
+name: Publicar en Parce Pues
+
+on:
+  schedule:
+    - cron: "7 * * * *"   # revisa cada hora; los horarios reales están en config.json
+  workflow_dispatch:
+    inputs:
+      tipo:
+        description: "Publicar ya mismo (frase, clima, noticia, curiosidad, leyenda, barrio, pueblo). Vacío = según horario"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: ¿Toca publicar?
+        id: revisar
+        run: python bot/main.py --revisar ${{ inputs.tipo && format('--tipo {0}', inputs.tipo) || '' }}
+
+      - name: Instalar
+        if: steps.revisar.outputs.toca == 'si'
+        run: pip install -r requirements.txt
+
+      - name: Crear y publicar
+        if: steps.revisar.outputs.toca == 'si'
+        env:
+          META_TOKEN: ${{ secrets.META_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          git config user.name "parce-pues-bot"
+          git config user.email "parce-pues-bot@users.noreply.github.com"
+          python bot/main.py ${{ inputs.tipo && format('--tipo {0}', inputs.tipo) || '' }}
+
+      - name: Guardar historial
+        if: always() && steps.revisar.outputs.toca == 'si'
+        run: |
+          git add historial.json ideas.txt
+          git diff --cached --quiet || (git commit -m "Historial actualizado" && git pull --rebase --quiet && git push --quiet)

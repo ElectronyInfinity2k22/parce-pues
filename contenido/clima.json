@@ -1,0 +1,40 @@
+{
+  "calor": [
+    "Hoy Medellín amaneció en modo horno: {max}°. Ventilador, no me abandone.",
+    "Pronóstico: {max} grados y yo derritiéndome como paleta de mora.",
+    "Con {max}° hoy hasta la arepa se tuesta sola en el andén.",
+    "Hoy hace tanto calor que el Metro debería regalar granizado.",
+    "{max}° en Medellín: día perfecto para quejarse en la sombra.",
+    "Hoy el sol salió con ganas de pelear: {max} grados. Hidrátese, mijo.",
+    "Calor de {max}°: hoy la eterna primavera se tomó el día libre.",
+    "Hoy el ventilador va a trabajar más que yo. {max}° confirmados.",
+    "{max}° hoy. El que diga que \"está rico el clima\" es porque tiene aire acondicionado."
+  ],
+  "lluvia": [
+    "Hoy hay {prob}% de probabilidad de aguacero. La sombrilla no es opcional, es familia.",
+    "Pronóstico paisa: sale el sol, se pone el saco, se lo quita, y a las 3 se viene el aguacero.",
+    "Hoy llueve seguro. Salga con sombrilla aunque el cielo le diga mentiras.",
+    "Día de lluvia en Medellín: perfecto para chocolate con queso y cobija.",
+    "Hoy toca salir con sombrilla, saco y fe.",
+    "Si hoy sale sin sombrilla, llega a la casa nadando. Usted verá, mijo.",
+    "Hoy llueve. El paisa: \"eso es una lloviznita\", mientras se moja hasta el alma.",
+    "Lluvia hoy: los charcos de la ciudad ya están calentando.",
+    "{prob}% de lluvia hoy. Los que tienen carro, despacio, que el agua no se aparta."
+  ],
+  "fresco": [
+    "Amaneció fresquito: {actual}°. Hoy la cobija pide quedarse con usted.",
+    "{actual}° a esta hora: salir de la cama hoy cuenta como deporte extremo.",
+    "Mañana fría en Medellín: tinto caliente y saco de la abuela.",
+    "Con este frío de {actual}° hasta la arepa pide cobija.",
+    "Hoy amaneció pa' quedarse arrunchado. Pero toca trabajar, mijo.",
+    "Frío mañanero de {actual}°: el agua de la ducha hoy es enemiga."
+  ],
+  "rico": [
+    "Hoy Medellín está como debe ser: de {min}° a {max}°. Eterna primavera certificada.",
+    "Clima perfecto hoy: ni calor, ni frío, solo antojos.",
+    "Hoy el clima está tan bueno que da pereza hasta quejarse.",
+    "Día bonito en Medellín: {max}° y cero excusas para no salir.",
+    "Hoy el clima está como la abuela: tranquilo, cálido y con todo bajo control.",
+    "Pronóstico de hoy: buen clima, buen tinto y buena vibra. Máxima de {max}°."
+  ]
+}
