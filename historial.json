@@ -1,1 +1,16 @@
-[]
+[
+ {
+  "tipo": "frase",
+  "texto": "Trabajo de lunes a viernes para pagar los antojos del fin de semana.",
+  "origen": "banco",
+  "clave": "trabajo de lunes a viernes para pagar los antojos del fin de semana",
+  "fecha": "2026-11-29",
+  "hora": "21:34",
+  "turno": "21",
+  "imagen": "publicadas/2026-11/20261129_213403_frase.jpg",
+  "ids": {
+   "instagram": "18131886619868808",
+   "facebook": "122099450223566771"
+  }
+ }
+]
