@@ -9,7 +9,7 @@ Este programa crea y publica solo, en Instagram y Facebook:
 
 Nunca repite: todo lo publicado queda anotado en `historial.json`.
 
-**Horario por defecto:** 4 publicaciones al día, a las 7 a. m., 12 m., 6 p. m. y 9 p. m. (hora Colombia). Se cambia en `config.json` → `horarios`.
+**Horario:** 6 publicaciones al día, a las 7 a. m., 10 a. m., 1 p. m., 4 p. m., 7 p. m. y 9 p. m. (hora Colombia). Se cambia en `config.json` → `horarios`.
 
 **Lo único que usted hace:** borrar desde la app lo que no le guste, y escribir ideas en `ideas.txt` (una por línea). El programa las usa primero.
 

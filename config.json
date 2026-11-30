@@ -2,17 +2,43 @@
   "nombre_pagina": "Parce Pues",
   "usuario": "@parcepues",
   "zona_horaria": "America/Bogota",
-
   "_horarios_ayuda": "Hora (formato 24h, hora Colombia) -> tipos posibles. Se elige uno al azar. Tipos: frase, clima, noticia, curiosidad, leyenda, barrio, pueblo. Para publicar mas o menos veces al dia, agregue o quite horas.",
   "horarios": {
-    "7":  ["clima", "frase"],
-    "12": ["curiosidad", "leyenda", "barrio", "pueblo"],
-    "18": ["frase", "frase", "noticia"],
-    "21": ["frase", "frase", "leyenda"]
+    "7": [
+      "clima",
+      "frase"
+    ],
+    "10": [
+      "frase",
+      "curiosidad"
+    ],
+    "13": [
+      "curiosidad",
+      "leyenda",
+      "barrio",
+      "pueblo"
+    ],
+    "16": [
+      "frase",
+      "frase",
+      "noticia"
+    ],
+    "19": [
+      "frase",
+      "frase",
+      "noticia"
+    ],
+    "21": [
+      "frase",
+      "leyenda",
+      "frase"
+    ]
   },
-
-  "ciudad": {"nombre": "Medellín", "lat": 6.2442, "lon": -75.5812},
-
+  "ciudad": {
+    "nombre": "Medellín",
+    "lat": 6.2442,
+    "lon": -75.5812
+  },
   "diseno": {
     "fondo": "#1E4D3A",
     "fondo_2": "#173D2E",
@@ -20,23 +46,49 @@
     "acento": "#E9B44C",
     "fuente": "fuentes/Fredoka-Bold.ttf"
   },
-
-  "publicar_en": {"instagram": true, "facebook": true},
+  "publicar_en": {
+    "instagram": true,
+    "facebook": true
+  },
   "graph_version": "v23.0",
-
   "_ia_ayuda": "Si existe el secreto ANTHROPIC_API_KEY, el programa inventa frases nuevas y comentarios de noticias. Sin la clave usa solo el banco de frases.",
   "usar_ia": true,
   "modelo_ia": "claude-opus-5-5",
   "probabilidad_frase_ia": 0.5,
-
-  "hashtags_base": ["#ParcePues", "#Medellín", "#Paisa", "#Antioquia", "#HumorPaisa"],
+  "hashtags_base": [
+    "#ParcePues",
+    "#Medellín",
+    "#Paisa",
+    "#Antioquia",
+    "#HumorPaisa"
+  ],
   "hashtags_tipo": {
-    "frase": ["#FrasesPaisas", "#Parcero"],
-    "clima": ["#ClimaMedellín", "#EternaPrimavera"],
-    "noticia": ["#NoticiasMedellín"],
-    "curiosidad": ["#SabíasQue", "#CuriosidadesPaisas"],
-    "leyenda": ["#LeyendasDeAntioquia", "#MitosYLeyendas"],
-    "barrio": ["#BarriosDeMedellín", "#HistoriaPaisa"],
-    "pueblo": ["#PueblosDeAntioquia", "#Turismo"]
+    "frase": [
+      "#FrasesPaisas",
+      "#Parcero"
+    ],
+    "clima": [
+      "#ClimaMedellín",
+      "#EternaPrimavera"
+    ],
+    "noticia": [
+      "#NoticiasMedellín"
+    ],
+    "curiosidad": [
+      "#SabíasQue",
+      "#CuriosidadesPaisas"
+    ],
+    "leyenda": [
+      "#LeyendasDeAntioquia",
+      "#MitosYLeyendas"
+    ],
+    "barrio": [
+      "#BarriosDeMedellín",
+      "#HistoriaPaisa"
+    ],
+    "pueblo": [
+      "#PueblosDeAntioquia",
+      "#Turismo"
+    ]
   }
 }
