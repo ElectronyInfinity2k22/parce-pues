@@ -22,6 +22,22 @@ import historial as H  # noqa: E402
 
 RAIZ = H.RAIZ
 TIPOS = ["frase", "clima", "noticia", "curiosidad", "leyenda", "barrio", "pueblo"]
+COMENTARIOS = [
+    "Esto no es indirecta... bueno, un poquito 😏",
+    "Dígame que no soy el único 😂",
+    "Lo leí y me sentí atacado 🫠",
+    "La verdad duele, pero da risa 😅",
+    "Comprobado científicamente en Medellín 🔬",
+    "Si se rió es porque le ha pasado 👀",
+    "¿Así o más paisa? 🤠",
+    "Nadie lo dice, pero todos lo piensan 🤭",
+    "Pa' que lo manden al grupo de la familia 😂",
+    "Hoy amanecimos sinceros 😌",
+    "Ni modo, así somos 🤷",
+    "Basado en hechos reales 🎬",
+    "El que se ofendió es porque es así 😏",
+    "Dato, no chisme 🤓",
+]
 LLAMADOS = [
     "¿A quién le pasa? Etiquételo 👇",
     "Comente si le ha pasado 😅",
@@ -66,12 +82,15 @@ def tomar_idea(config, hist):
     archivo = RAIZ / "ideas.txt"
     if os.environ.get("PARCE_PRUEBA") or not archivo.exists():  # en prueba no se gastan las ideas
         return None
-    lineas = archivo.read_text(encoding="utf-8").splitlines()
-    for i, linea in enumerate(lineas):
-        idea = linea.strip()
-        if not idea or idea.startswith("#"):
-            continue
-        texto, _, tags = idea.partition("||")  # opcional: "frase || #tag1 #tag2"
+    turno = os.environ.get("PARCE_TURNO", "")
+    candidatas = [l.strip() for l in archivo.read_text(encoding="utf-8").splitlines()
+                  if l.strip() and not l.strip().startswith("#")]
+    # primero las fijadas a esta hora ("@10 frase"), luego las libres; las fijadas a otra hora esperan
+    fijas = [l for l in candidatas if l.startswith(f"@{turno} ")]
+    libres = [l for l in candidatas if not l.startswith("@")]
+    for idea in fijas + libres:
+        cuerpo = idea.split(" ", 1)[1] if idea.startswith("@") else idea
+        texto, _, tags = cuerpo.partition("||")  # opcional: "frase || #tag1 #tag2"
         texto, tags = texto.strip(), tags.split()
         import ia
         if ia.disponible(config):
@@ -81,6 +100,12 @@ def tomar_idea(config, hist):
         quitar_idea(idea)  # repetida o no se pudo usar
         return None
     return None
+
+
+def hay_idea_fija(turno):
+    archivo = RAIZ / "ideas.txt"
+    return archivo.exists() and any(l.strip().startswith(f"@{turno} ")
+                                    for l in archivo.read_text(encoding="utf-8").splitlines())
 
 
 def quitar_idea(idea):
@@ -190,27 +215,33 @@ def elegir_contenido(opciones, config, hist, momento):
 
 
 def texto_publicacion(pub, config):
+    """Texto que acompaña la imagen. No repite lo que ya dice la imagen: agrega un comentario y una pregunta."""
     tipo = pub["tipo"]
     if pub.get("hashtags"):
         tags = pub["hashtags"]
-        return f"{pub['texto']}\n\n{random.choice(LLAMADOS)}\n\n{' '.join(tags)}" if tipo == "frase" else pub["texto"]
-    del_tipo = config["hashtags_tipo"].get(tipo, [])
-    tags = (config.get("hashtags_fijos", []) + random.sample(del_tipo, min(3, len(del_tipo)))
-            + random.sample(config.get("hashtags_variados", []),
-                            min(config.get("cantidad_hashtags_variados", 5), len(config.get("hashtags_variados", [])))))
+    else:
+        del_tipo = config["hashtags_tipo"].get(tipo, [])
+        variados = config.get("hashtags_variados", [])
+        tags = (config.get("hashtags_fijos", []) + random.sample(del_tipo, min(3, len(del_tipo)))
+                + random.sample(variados, min(config.get("cantidad_hashtags_variados", 5), len(variados))))
     if tipo == "frase":
-        cuerpo = f"{pub['texto']}\n\n{random.choice(LLAMADOS)}"
+        cuerpo = f"{random.choice(COMENTARIOS)}\n\n{random.choice(LLAMADOS)}"
     elif tipo == "clima":
         d = pub["datos"]
-        cuerpo = (f"{pub['texto']}\n\n🌡️ Hoy en {config['ciudad']['nombre']}: mínima {d['min']}°, "
-                  f"máxima {d['max']}°, probabilidad de lluvia {d['prob']}%.\n\n¿Cómo está el clima por su barrio? 👇")
+        cuerpo = (f"🌡️ Hoy en {config['ciudad']['nombre']}: mínima {d['min']}°, máxima {d['max']}°, "
+                  f"probabilidad de lluvia {d['prob']}%.\n\n¿Cómo está el clima por su barrio? 👇")
     elif tipo == "noticia":
-        cuerpo = f"{pub['texto']}\n\n📰 {pub['titular']}" + (f" (Fuente: {pub['fuente']})" if pub.get("fuente") else "")
+        cuerpo = f"📰 {pub['titular']}" + (f" (Fuente: {pub['fuente']})" if pub.get("fuente") else "")
+        cuerpo += "\n\n¿Usted qué opina? 👇"
     else:
         emoji = {"curiosidad": "🤓", "leyenda": "👻", "barrio": "🏘️", "pueblo": "⛰️"}.get(tipo, "")
-        cuerpo = f"{emoji} {pub['titulo']}\n\n{pub['texto']} {pub.get('detalle', '')}".strip()
+        cuerpo = f"{emoji} {pub['titulo']}"
+        if pub.get("detalle"):
+            cuerpo += f"\n\n{pub['detalle']}"
         if tipo == "leyenda":
-            cuerpo += "\n\nLeyenda de la tradición oral antioqueña: cada abuelo la cuenta a su manera. ¿Cómo se la contaron a usted? 👇"
+            cuerpo += "\n\nCada abuelo la cuenta a su manera. ¿Cómo se la contaron a usted? 👇"
+        elif tipo in ("barrio", "pueblo"):
+            cuerpo += "\n\n¿Conoce o vive por allá? Cuéntenos 👇"
         else:
             cuerpo += "\n\n¿Lo sabía? Cuéntenos en los comentarios 👇"
     return f"{cuerpo}\n\n{' '.join(tags)}"
@@ -300,6 +331,8 @@ def main():
         opciones, turno = [args.tipo], turno or f"manual-{momento:%H%M}"
     elif turno:
         opciones = config["horarios"][turno]
+        if hay_idea_fija(turno):
+            opciones = ["frase"]
     elif args.prueba:
         opciones, turno = TIPOS, "prueba"
     else:
@@ -309,6 +342,7 @@ def main():
     import meta
     if args.prueba or not meta.configurado():
         os.environ["PARCE_PRUEBA"] = "1"
+    os.environ["PARCE_TURNO"] = str(turno)
 
     pub = elegir_contenido(opciones, config, hist, momento)
     if not pub:

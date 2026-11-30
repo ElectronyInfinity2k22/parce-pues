@@ -53,6 +53,8 @@ Desde ahí, GitHub revisa cada hora y publica solo cuando toca. Es gratis para r
 |---|---|
 | Borrar una publicación | Bórrela en Instagram/Facebook. No se vuelve a publicar. |
 | Sugerir una idea | Edite `ideas.txt` en GitHub (lápiz ✏️), una idea por línea, y guarde. |
+| Fijar una frase a una hora | En `ideas.txt` empiece la línea con la hora: `@10 su frase` (sale a las 10). |
+| Ponerle hashtags propios | Al final de la línea: `su frase \|\| #Tag1 #Tag2` |
 | Publicar más o menos veces | En `config.json`, agregue o quite horas en `horarios`. |
 | Publicar algo ya mismo | Actions → Run workflow → escriba el tipo (frase, leyenda, clima...). |
 | Pausar la página | Actions → Publicar en Parce Pues → `...` → **Disable workflow**. |
