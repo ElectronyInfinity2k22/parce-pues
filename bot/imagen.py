@@ -170,3 +170,30 @@ def crear_imagen(publicacion, config, ruta_salida):
     ruta_salida.parent.mkdir(parents=True, exist_ok=True)
     img.save(ruta_salida, "JPEG", quality=93)  # Instagram solo acepta JPEG
     return ruta_salida
+
+
+def crear_historia(ruta_publicacion, config, ruta_salida):
+    """Versión vertical 1080x1920 para historias: la publicación en el centro sobre el fondo de montañas."""
+    d = config["diseno"]
+    s = ESCALA
+    W, H = ANCHO * s, 1920 * s
+    img = Image.new("RGB", (W, H))
+    _fondo(img, d)
+    draw = ImageDraw.Draw(img)
+    y = _etiqueta(draw, d, "NUEVO EN PARCE PUES", W, 150 * s)
+    post = Image.open(ruta_publicacion).convert("RGB")
+    ancho = 900 * s
+    post = post.resize((ancho, int(post.height * ancho / post.width)), Image.LANCZOS)
+    x0, y0 = (W - ancho) // 2, y + 70 * s
+    sombra = Image.new("RGB", (ancho + 24 * s, post.height + 24 * s), _hex(d["fondo_2"]))
+    img.paste(sombra, (x0 - 12 * s, y0 - 12 * s))
+    img.paste(post, (x0, y0))
+    f = _fuente(d["fuente"], 40)
+    texto = "Toque el perfil y siga la página"
+    w = draw.textlength(texto, font=f)
+    draw.text(((W - w) / 2, y0 + post.height + 60 * s), texto, font=f, fill=_hex(d["texto"]))
+    img = img.resize((ANCHO, 1920), Image.LANCZOS)
+    ruta_salida = Path(ruta_salida)
+    ruta_salida.parent.mkdir(parents=True, exist_ok=True)
+    img.save(ruta_salida, "JPEG", quality=93)
+    return ruta_salida

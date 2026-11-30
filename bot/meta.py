@@ -50,3 +50,27 @@ def facebook(config, url_imagen, texto):
     c = credenciales()
     return _post(config, f"{c['pagina']}/photos",
                  {"url": url_imagen, "message": texto, "access_token": c["token"]})["id"]
+
+
+def instagram_historia(config, url_imagen):
+    c = credenciales()
+    contenedor = _post(config, f"{c['instagram']}/media",
+                       {"image_url": url_imagen, "media_type": "STORIES", "access_token": c["token"]})["id"]
+    for _ in range(20):
+        estado = requests.get(_url(config, contenedor),
+                              params={"fields": "status_code", "access_token": c["token"]}, timeout=30).json()
+        if estado.get("status_code") == "FINISHED":
+            break
+        if estado.get("status_code") == "ERROR":
+            raise RuntimeError(f"Instagram no pudo procesar la historia: {estado}")
+        time.sleep(5)
+    return _post(config, f"{c['instagram']}/media_publish",
+                 {"creation_id": contenedor, "access_token": c["token"]})["id"]
+
+
+def facebook_historia(config, url_imagen):
+    c = credenciales()
+    foto = _post(config, f"{c['pagina']}/photos",
+                 {"url": url_imagen, "published": "false", "access_token": c["token"]})["id"]
+    r = _post(config, f"{c['pagina']}/photo_stories", {"photo_id": foto, "access_token": c["token"]})
+    return r.get("post_id") or r.get("id") or str(r)

@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       tipo:
-        description: "Publicar ya mismo (frase, clima, noticia, curiosidad, leyenda, barrio, pueblo). Vacío = según horario"
+        description: "Publicar ya mismo (frase, clima, noticia, curiosidad, leyenda, barrio, pueblo, o historia = repetir la última como historia). Vacío = según horario"
         required: false
         default: ""
 

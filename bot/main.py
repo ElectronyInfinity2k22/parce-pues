@@ -236,10 +236,30 @@ def url_publica(ruta):
     raise RuntimeError(f"La imagen no quedó pública: {url}")
 
 
+def publicar_historia(config, ruta_post):
+    """Sube la versión en historia de una publicación. Si falla, no afecta la publicación normal."""
+    import meta
+    from imagen import crear_historia
+    ruta = ruta_post.with_name(ruta_post.stem + "_historia.jpg")
+    crear_historia(ruta_post, config, ruta)
+    subir_a_github([ruta], f"Historia {ruta_post.stem}")
+    url = url_publica(ruta)
+    ids = {}
+    for red, funcion, activa in (("instagram", meta.instagram_historia, meta.credenciales()["instagram"]),
+                                 ("facebook", meta.facebook_historia, meta.credenciales()["pagina"])):
+        if activa and config["publicar_en"].get(red):
+            try:
+                ids[red] = funcion(config, url)
+            except Exception as e:
+                print(f"[error] historia en {red}: {e}")
+    print("Historia publicada:", ids)
+    return ids
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--revisar", action="store_true")
-    ap.add_argument("--tipo", choices=TIPOS)
+    ap.add_argument("--tipo", choices=TIPOS + ["historia"])
     ap.add_argument("--prueba", action="store_true")
     args = ap.parse_args()
 
@@ -254,6 +274,15 @@ def main():
         if os.environ.get("GITHUB_OUTPUT"):
             with open(os.environ["GITHUB_OUTPUT"], "a") as f:
                 f.write(f"toca={toca}\n")
+        return
+
+    if args.tipo == "historia":  # solo la historia de la última publicación
+        import meta  # noqa: F811
+        ultima = next((h for h in reversed(hist) if h.get("imagen")), None)
+        if ultima and meta.configurado():
+            ids = publicar_historia(config, RAIZ / ultima["imagen"])
+            ultima["historia"] = ids
+            H.guardar(hist)
         return
 
     if args.tipo:
@@ -308,6 +337,12 @@ def main():
         hist.append(registro)
         H.guardar(hist)
         print("Publicado:", ids)
+        if config.get("publicar_historias", True):
+            try:
+                registro["historia"] = publicar_historia(config, ruta)
+                H.guardar(hist)
+            except Exception as e:
+                print(f"[error] historia: {e}")
     for e in errores:
         print("[error]", e)
     if errores and not ids:

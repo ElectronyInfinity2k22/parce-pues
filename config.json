@@ -126,5 +126,7 @@
     "#ParaReír",
     "#ViralColombia"
   ],
-  "cantidad_hashtags_variados": 5
+  "cantidad_hashtags_variados": 5,
+  "_historias_ayuda": "true = cada publicacion tambien sale como historia en Instagram y Facebook. false = solo publicaciones normales.",
+  "publicar_historias": true
 }
