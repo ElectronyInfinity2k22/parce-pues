@@ -75,12 +75,19 @@ def tomar_idea(config, hist):
         import ia
         if ia.disponible(config):
             texto = ia.desde_idea(config, idea) or ""
-        del lineas[i]
-        archivo.write_text("\n".join(lineas) + "\n", encoding="utf-8")
         if texto and not H.ya_usada(texto, hist):
-            return {"tipo": "frase", "texto": texto, "origen": "idea de Mateo"}
+            return {"tipo": "frase", "texto": texto, "origen": "idea de Mateo", "idea": idea}
+        quitar_idea(idea)  # repetida o no se pudo usar
         return None
     return None
+
+
+def quitar_idea(idea):
+    archivo = RAIZ / "ideas.txt"
+    lineas = archivo.read_text(encoding="utf-8").splitlines()
+    if idea in lineas:
+        lineas.remove(idea)
+        archivo.write_text("\n".join(lineas) + "\n", encoding="utf-8")
 
 
 def hacer_frase(config, hist, momento):
@@ -216,7 +223,7 @@ def subir_a_github(rutas, mensaje):
     git("commit", "-m", mensaje)
     for intento in range(4):
         try:
-            git("pull", "--rebase", "--quiet")
+            git("pull", "--rebase", "--autostash", "--quiet")
             git("push", "--quiet")
             return
         except subprocess.CalledProcessError:
@@ -337,6 +344,8 @@ def main():
         hist.append(registro)
         H.guardar(hist)
         print("Publicado:", ids)
+        if pub.get("idea"):
+            quitar_idea(pub["idea"])
         if config.get("publicar_historias", True):
             try:
                 registro["historia"] = publicar_historia(config, ruta)
