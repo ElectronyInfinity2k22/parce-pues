@@ -71,12 +71,13 @@ def tomar_idea(config, hist):
         idea = linea.strip()
         if not idea or idea.startswith("#"):
             continue
-        texto = idea
+        texto, _, tags = idea.partition("||")  # opcional: "frase || #tag1 #tag2"
+        texto, tags = texto.strip(), tags.split()
         import ia
         if ia.disponible(config):
-            texto = ia.desde_idea(config, idea) or ""
+            texto = ia.desde_idea(config, texto) or ""
         if texto and not H.ya_usada(texto, hist):
-            return {"tipo": "frase", "texto": texto, "origen": "idea de Mateo", "idea": idea}
+            return {"tipo": "frase", "texto": texto, "origen": "idea de Mateo", "idea": idea, "hashtags": tags}
         quitar_idea(idea)  # repetida o no se pudo usar
         return None
     return None
@@ -190,6 +191,9 @@ def elegir_contenido(opciones, config, hist, momento):
 
 def texto_publicacion(pub, config):
     tipo = pub["tipo"]
+    if pub.get("hashtags"):
+        tags = pub["hashtags"]
+        return f"{pub['texto']}\n\n{random.choice(LLAMADOS)}\n\n{' '.join(tags)}" if tipo == "frase" else pub["texto"]
     del_tipo = config["hashtags_tipo"].get(tipo, [])
     tags = (config.get("hashtags_fijos", []) + random.sample(del_tipo, min(3, len(del_tipo)))
             + random.sample(config.get("hashtags_variados", []),
