@@ -136,7 +136,7 @@
     },
     "2026-11-30 13": {
       "tipo": "clima",
-      "plantilla": "Hoy Medellín amaneció en modo horno: {max}°. Ventilador, no me abandone."
+      "plantilla": "Hoy hace {max}°. Yo no estoy caliente, el que está caliente es Medellín. Yo soy un santo."
     }
   }
 }
