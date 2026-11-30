@@ -23,28 +23,32 @@ import historial as H  # noqa: E402
 RAIZ = H.RAIZ
 TIPOS = ["frase", "clima", "noticia", "curiosidad", "leyenda", "barrio", "pueblo"]
 COMENTARIOS = [
-    "Esto no es indirecta... bueno, un poquito 😏",
-    "Dígame que no soy el único 😂",
     "Lo leí y me sentí atacado 🫠",
-    "La verdad duele, pero da risa 😅",
-    "Comprobado científicamente en Medellín 🔬",
-    "Si se rió es porque le ha pasado 👀",
-    "¿Así o más paisa? 🤠",
-    "Nadie lo dice, pero todos lo piensan 🤭",
-    "Pa' que lo manden al grupo de la familia 😂",
-    "Hoy amanecimos sinceros 😌",
-    "Ni modo, así somos 🤷",
+    "Esto me pasó ayer, no pregunten 😂",
+    "Tan real que dolió 😮‍💨",
     "Basado en hechos reales 🎬",
     "El que se ofendió es porque es así 😏",
-    "Dato, no chisme 🤓",
+    "Esto no es indirecta... bueno, sí 😏",
+    "Mucho visaje pa' algo tan cierto 😂",
+    "Puro parche de barrio 🏘️",
+    "Del barrio pa'l mundo 🌎",
+    "Breve pero real 💯",
+    "Ni la cucha me conoce tan bien 😂",
+    "Me dolió en el alma y en la billetera 💸",
+    "Nadie lo dice, pero todos lo vivimos 🤭",
+    "Hoy amanecimos sin filtro 😌",
+    "Diga si no 👀",
+    "Uno ahí, sobreviviendo 🫡",
 ]
 LLAMADOS = [
-    "¿A quién le pasa? Etiquételo 👇",
+    "Etiquete al parcero que es así 👇",
+    "Mándeselo al del parche 📲",
+    "Etiquete al que siempre hace esto 👇",
+    "Compártalo en el grupo del parche 😂",
+    "Pa'l que la necesitaba hoy 👇",
     "Comente si le ha pasado 😅",
-    "Mándeselo al parcero que es así 👇",
-    "¿Cierto o no, pues? 👀",
-    "Compártalo con la familia 😂",
-    "Etiquete al que necesita leer esto 👇",
+    "Mándeselo a su crush, a ver qué dice 👀",
+    "Etiquete al sapo del parche 🐸",
 ]
 
 
